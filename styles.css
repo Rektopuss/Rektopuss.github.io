@@ -100,6 +100,32 @@ strong { font-weight:500; }
 .donor-prizes p { color:#b5c5d7; font-size:12px; line-height:1.6; }
 .donor-prizes .donor-prizes-detail { margin-top:6px; font-size:11px; }
 .donor-prizes-detail strong { color:var(--lime); }
+.donor-prizes-extra { display:inline-flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:12px; color:var(--mint); font-size:12px; }
+.donor-prizes-extra:hover { text-decoration:underline; text-underline-offset:3px; }
+.donor-prizes-extra>span { padding:1px 7px; border:1px solid #73cfb345; border-radius:4px; font:600 12px/1.5 var(--heading); }
+.extra-gifts { grid-column:1/-1; min-width:0; margin-top:26px; padding:24px; border:1px solid #73cfb338; border-radius:7px; background:linear-gradient(120deg,#73cfb30a,#0b1723); scroll-margin-top:24px; }
+.extra-gifts-heading { max-width:700px; margin:0 auto 20px; text-align:center; }
+.extra-gifts-kicker { color:var(--mint); font:600 10px var(--heading); letter-spacing:1.6px; }
+.extra-gifts h2 { margin:7px 0 9px; font-size:22px; }
+.extra-gifts-heading p { color:#b5c5d7; font-size:12px; line-height:1.75; }
+.extra-gifts-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; margin:0; padding:0; list-style:none; }
+.extra-gift-slot { display:flex; align-items:center; gap:12px; min-width:0; padding:16px; border:1px dashed #73cfb340; border-radius:6px; background:#101a23; }
+.extra-gift-mystery { display:grid; place-items:center; flex:0 0 42px; height:46px; border:1px solid #73cfb330; border-radius:6px; color:var(--mint); background:#73cfb309; font:500 28px var(--heading); }
+.extra-gift-slot>div { flex:1; min-width:0; }
+.extra-gift-slot h3 { margin:0 0 4px; font:500 13px var(--heading); }
+.extra-gift-slot p { color:#a0aeba; font-size:11px; }
+.extra-gift-status { flex-shrink:0; color:var(--mint); font-size:10px; }
+.extra-gifts-note { margin-top:16px; color:#a0aeba; text-align:center; font-size:11px; }
+@media(max-width:950px) {
+  .extra-gifts-slots { gap:22px; }
+  .extra-gift-slot { flex-wrap:wrap; padding:12px; }
+  .extra-gift-status { flex-basis:100%; padding-top:7px; border-top:1px solid #73cfb318; }
+}
+@media(max-width:600px) {
+  .extra-gifts { padding:18px 14px; }
+  .extra-gifts h2 { font-size:20px; }
+  .extra-gifts-slots { grid-template-columns:1fr; gap:12px; }
+}
 .recent-card .donor-row,.leaders-card .leader-row { height:59px; }
 .leaders-card .leader-row { padding:8px 0; }
 .leader-prize { position:relative; flex:0 0 42px; width:42px; height:42px; overflow:hidden; border:1px solid #34445d; border-radius:6px; background:#06111a; }
