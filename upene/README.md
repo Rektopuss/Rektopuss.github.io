@@ -2,7 +2,7 @@
 
 QR destination: https://rektopussmedia.com/upene/
 
-This static page works on GitHub Pages without a backend or a map API key. It displays 81 locations: all 72 AlkOutlet stores, all eight locations in the Spirits & Wine directory, and Hidden Bottles in Old Riga, on a Leaflet map with OpenStreetMap tiles, plus a permanent address list and Google Maps directions links. The bottle image and original branding are retained.
+This static page works on GitHub Pages without a backend or a map API key. It displays 42 locations: the 30 AlkOutlet branches in the supplied U-PENE distribution list plus the three restored Liep?ja branches, all eight locations in the Spirits & Wine directory, and Hidden Bottles in Old Riga, on a Leaflet map with OpenStreetMap tiles, plus a permanent address list and Google Maps directions links. The bottle image and original branding are retained.
 
 Selecting a store in the list zooms to its custom teardrop marker and opens its address popup. The pin uses an outlined serif U inspired by the bottle label, saved in `assets/store-pin.svg`. The list shows three complete rows at a time and scrolls to additional stores; it also supports keyboard scrolling. “Rādīt visus” restores the view of all stores. Mouse-wheel zoom is disabled so the map does not interrupt page scrolling. The addresses and directions work without JavaScript and if the map provider is unavailable. No visitor location is requested.
 
@@ -16,7 +16,46 @@ The `.store-list` in `index.html` is the source of store data. Each list item ho
 
 Set `data-retailer` on each list item so the marker title and popup use the correct shop name. Without this attribute, only the displayed shop name is used; no retailer is assumed.
 
-All 72 enabled AlkOutlet stores were added on 2026-11-25 from the [official store directory](https://alkoutlet.lv/musu-veikali) and its [public map data](https://alkoutlet.lv/stores/get). Addresses and coordinates come directly from that data, with whitespace normalized. Visible addresses omit postal codes and administrative districts to fit the list; directions retain the full published address. The AlkOutlet entries follow the original nine locations, sorted by branch name using Latvian collation. XL branches are labeled accordingly. This is a static snapshot; it does not make a runtime request to AlkOutlet or confirm product inventory.
+The original 72 AlkOutlet entries were added on 2026-11-25 from the [official store directory](https://alkoutlet.lv/musu-veikali) and its [public map data](https://alkoutlet.lv/stores/get). On 2026-12-10, these were restricted to the 30 branches in the user-supplied screenshot headed “Upenei ir jābūt visos O1 veikalos, kas ir šie”: 29 existing branches were retained, 43 were removed, and Olaine was added using the official map data (56.787214, 23.940284). The other nine stores were left unchanged.
+
+All three previously listed Liep?ja AlkOutlet branches were then restored at the user’s request: J?ras iela 17, Zemnieku iela 32, and Eduarda Tis? iela 71A. Their original coordinates and directions links are preserved.
+
+Screenshot branch codes match the following addresses. Match by street and building as well as city: the list includes two branches each in Cēsis, Jūrmala, Mārupe, Ogre, and Rīga.
+
+| Screenshot code | Matched branch address |
+| --- | --- |
+| VM-KEKOUT | Rīgas iela 22, 1. stāvs, Ķekava |
+| VM-LP_OUTL | Pasta iela 1, Limbaži |
+| VM-JE_OUTL | Rūpniecības iela 77A, Jelgava |
+| VM-SL_OUTL | Ventspils šoseja 32, Jūrmala |
+| VM-MA_OUTL | Mālkalnes prospekts 3, Ogre |
+| VM-KG_OUTL | Ķeguma prospekts 2B, Ķegums |
+| VM-VI_OUTL | Vidus iela 1, Sigulda |
+| VM-SR_OUTL | Ainažu iela 20, Saulkrasti |
+| VM-ULM_OUT | Kārļa Ulmaņa gatve 180, Rīga |
+| VM-VR_OUTL | Rīgas iela 87a, Valmiera |
+| VM-CEP_OUTL | Palmu iela 1, Cēsis |
+| VM-ULB_OUT | Peldu iela 2, Ulbroka |
+| VM-TK_OUTL | Meža iela 28, Tukums |
+| VM-MAR_OUT | Lielā iela 26, Mārupe |
+| VM-OD_OUTL | Rīgas iela 23, Ogre (T/C Dauga) |
+| VM-RAG_OUT | Tirgus iela 10A, Ragana |
+| VM-SLD_OUT | Jelgavas iela 1, Saldus |
+| VM-SAL_OUT | Rīgas iela 24, Salaspils |
+| VM-KUL_OUT | Liepājas iela 44, Kuldīga |
+| VM-CEV_OUT | Vienības laukums 2, Cēsis |
+| VM-MDA_OUT | Daugavas iela 36, Mārupe |
+| VM-GUL_OUT | Bērzu iela 4, Gulbene |
+| VM-ADA_OUT | Rīgas gatve 53, Ādaži (XL) |
+| VM-GEZ_OUT | Gaiļezera iela 8, Rīga |
+| VM-TAL_OUT | Rīgas iela 8, Talsi |
+| VM-DST_OUT | Strēlnieku prospekts 16, Jūrmala |
+| VM-VDU_OUT | Durbes iela 36, Ventspils |
+| VM-BER_OUT | Rīgas-Siguldas šoseja 8, Berģi (XL) |
+| VM-CAR_OUT | Stacijas iela 7A, Carnikava |
+| VM-OLA_OUT | Zemgales iela 6a, Olaine |
+
+The screenshot gives Olaine as Zemgales iela 6; the official directory identifies the branch as **6a**, which is used for its displayed address and directions. Addresses and coordinates come directly from the retailer's data, with whitespace normalized. Visible addresses omit postal codes and administrative districts to fit the list; directions retain the full published address. The AlkOutlet entries follow the original nine locations, sorted by branch name using Latvian collation. XL branches are labeled accordingly. This is a static snapshot; it does not make a runtime request to AlkOutlet or confirm product inventory.
 
 Spirits & Wine branches and addresses were checked on 2026-11-03 against the [official retailer directory](https://www.spiritsandwine.lv/lv/contacts):
 
