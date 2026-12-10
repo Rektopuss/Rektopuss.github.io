@@ -5,8 +5,11 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // Small DOM adapter for testing pointer coordinates and persistence without a browser.
-function page(saved = '[]', storageUnavailable = false) {
+function page(saved = '[]', storageUnavailable = false, portrait = false) {
   const scene = { left: 20, top: 10, width: 1000, height: 562.5 };
+  let onLayoutChange;
+  const media = { matches: portrait, addEventListener(type, fn) { onLayoutChange = fn; } };
+  const storage = new Map([[portrait ? 'rektopuss-svece-portrait-v1' : 'rektopuss-svece-v1', saved]]);
   class Element {
     constructor() {
       this.children = []; this.style = {}; this.listeners = {}; this.classes = new Set();
@@ -21,16 +24,17 @@ function page(saved = '[]', storageUnavailable = false) {
     setPointerCapture(id) { this.capture = id; }
     hasPointerCapture(id) { return this.capture === id; }
     releasePointerCapture() { this.capture = null; }
-    getBoundingClientRect() { return { width: Math.max(28, scene.width * .03), height: scene.height * .135 }; }
+    getBoundingClientRect() { return { width: Math.max(media.matches ? 44 : 28, scene.width * (media.matches ? .09 : .03)), height: Math.max(media.matches ? 44 : 0, scene.height * .135) }; }
   }
   const elements = Object.fromEntries(['church', 'candles', 'status', 'add-candle'].map(id => [id, new Element()]));
   elements.church.getBoundingClientRect = () => scene;
   let resize;
   const context = {
+    matchMedia: () => media,
     document: { getElementById: id => elements[id], createElement: () => new Element() },
     localStorage: {
-      getItem() { if (storageUnavailable) throw Error('Disabled'); return saved; },
-      setItem(key, value) { if (storageUnavailable) throw Error('Disabled'); saved = value; }
+      getItem(key) { if (storageUnavailable) throw Error('Disabled'); return storage.get(key); },
+      setItem(key, value) { if (storageUnavailable) throw Error('Disabled'); storage.set(key, value); }
     },
     ResizeObserver: class { constructor(fn) { resize = fn; } observe() {} }
   };
@@ -40,7 +44,13 @@ function page(saved = '[]', storageUnavailable = false) {
     elements.candles.listeners[type](e);
     return e;
   }
-  return { elements, scene, event, resize: () => resize(), saved: () => JSON.parse(saved), add: () => elements['add-candle'].listeners.click() };
+  return {
+    elements, scene, event, resize: () => resize(),
+    saved: () => JSON.parse(storage.get(media.matches ? 'rektopuss-svece-portrait-v1' : 'rektopuss-svece-v1') || '[]'),
+    add: () => elements['add-candle'].listeners.click(),
+    setPortrait(value) { media.matches = value; onLayoutChange(); },
+    tap(x, y, target = elements.church) { elements.church.listeners.click({ target, clientX: scene.left + x * scene.width, clientY: scene.top + y * scene.height }); }
+  };
 }
 
 test('adding candles persists them and keyboard movement and removal work', () => {
@@ -85,6 +95,8 @@ test('cancelled drags restore placement; malformed or disabled storage does not 
   const candle = p.elements.candles.children[0];
   const original = p.saved()[0];
   p.event('pointerdown', candle, { clientX: 500, clientY: 400 });
+  assert.equal(candle.classes.has('is-new'), false);
+  assert.equal(candle.classes.has('is-pointer-focused'), true);
   p.event('pointermove', candle, { clientX: 700, clientY: 200 });
   p.event('pointercancel', candle);
   assert.deepEqual(p.saved()[0], original);
@@ -94,4 +106,37 @@ test('cancelled drags restore placement; malformed or disabled storage does not 
   assert.equal(unavailable.elements.candles.children.length, 1);
   const invalid = page('[{"x":null,"y":0.6},{"x":2,"y":0.5}]');
   assert.equal(invalid.elements.candles.children.length, 0);
+});
+
+test('portrait candles can be placed by tapping and retain separate saved placements', () => {
+  const p = page(); p.add();
+  const desktop = p.saved();
+  p.setPortrait(true);
+  assert.equal(p.elements.candles.children.length, 0);
+  p.add();
+  assert.ok(p.saved()[0].y < .5);
+  p.tap(.3, .6);
+  assert.deepEqual(p.saved()[0], { x: .3, y: .6 });
+  const candle = p.elements.candles.children[0];
+  p.tap(.8, .8, candle);
+  assert.deepEqual(p.saved()[0], { x: .3, y: .6 });
+  p.setPortrait(false);
+  assert.deepEqual(p.saved(), desktop);
+  assert.equal(p.elements.candles.children.length, 1);
+  p.setPortrait(true);
+  assert.equal(p.elements.candles.children.length, 1);
+  assert.equal(p.elements.candles.children[0].style.left, '30%');
+  assert.equal(p.elements.candles.children[0].style.top, '60%');
+});
+
+test('a layout change safely cancels an active drag and preserves its original placement', () => {
+  const p = page(); p.add();
+  const original = p.saved();
+  const candle = p.elements.candles.children[0];
+  p.event('pointerdown', candle, { clientX: 500, clientY: 400 });
+  p.event('pointermove', candle, { clientX: 700, clientY: 200 });
+  p.setPortrait(true);
+  assert.equal(candle.capture, null);
+  p.setPortrait(false);
+  assert.deepEqual(p.saved(), original);
 });

@@ -15,11 +15,15 @@
 <body>
   <main>
     <h1 class="sr-only">Iededz sveci un ievēlies vēlēšanos</h1>
-    <p id="instructions" class="sr-only">Nospied pogu Svece. Pārvelc iedegto sveci uz vēlamo vietu attēlā. Izvēlētu sveci var pārvietot arī ar bulttaustiņiem un noņemt ar Delete taustiņu.</p>
+    <p id="instructions" class="sr-only">Nospied pogu Svece. Pārvelc iedegto sveci uz vēlamo vietu attēlā. Šaurā skatā vari arī pieskarties vietai, kur to novietot. Izvēlētu sveci var pārvietot arī ar bulttaustiņiem un noņemt ar Delete taustiņu.</p>
     <div id="church" class="church" aria-label="Baznīca" aria-describedby="instructions">
-      <img class="church-background" src="../assets/images/svece/church-soft-focus.png" width="1671" height="941" alt="Grezns baznīcas interjers ar diviem zelta svečturiem priekšplānā." draggable="false">
+      <picture>
+        <source media="(max-width: 700px) and (max-aspect-ratio: 1/1)" srcset="../assets/images/svece/church-mobile.png" width="1086" height="1448">
+        <img class="church-background" src="../assets/images/svece/church-soft-focus.png" width="1671" height="941" alt="Grezns baznīcas interjers ar zelta svečturiem priekšplānā." draggable="false">
+      </picture>
       <div id="candles" class="candles"></div>
       <button id="add-candle" class="add-candle" type="button" title="Iededz sveci un pārvelc to uz vēlamo vietu">Svece</button>
+      <p class="mobile-help">Iededz sveci. Pārvelc vai pieskaries vietai, kur to novietot.</p>
     </div>
     <p id="status" class="sr-only" role="status" aria-live="polite"></p>
   </main>
