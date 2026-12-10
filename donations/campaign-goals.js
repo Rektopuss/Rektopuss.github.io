@@ -32,6 +32,16 @@
         height: 1448,
         alt: 'SpaceX Falcon 9 raķetes starts Floridā zilgani violetā krēslā.'
       }
+    },
+    {
+      title: 'Florida Panthers',
+      description: 'Klātienē dosimies uz vienu no Florida Panthers spēlēm Miami',
+      image: {
+        src: 'florida-panthers-reveal.jpg',
+        width: 1086,
+        height: 1448,
+        alt: 'Florida Panthers hokejists uz ledus pilnā arēnā zilgani violetā apgaismojumā.'
+      }
     }
   ];
   function milestones(goalCents) {
