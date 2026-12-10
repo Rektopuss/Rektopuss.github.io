@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#24170c">
+  <title>Svece | Rektopuss Media</title>
+  <meta name="description" content="Iededz sveci, novieto to baznīcā un ievēlies vēlēšanos.">
+  <meta property="og:title" content="Svece | Rektopuss Media">
+  <meta name="twitter:title" content="Svece | Rektopuss Media">
+  <link rel="icon" type="image/x-icon" href="../assets/icons/rektopuss.ico">
+  <link rel="stylesheet" href="svece.css">
+  <script defer src="svece.js"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">Iededz sveci un ievēlies vēlēšanos</h1>
+    <p id="instructions" class="sr-only">Nospied pogu Svece. Pārvelc iedegto sveci uz vēlamo vietu attēlā. Izvēlētu sveci var pārvietot arī ar bulttaustiņiem un noņemt ar Delete taustiņu.</p>
+    <div id="church" class="church" aria-label="Baznīca" aria-describedby="instructions">
+      <img class="church-background" src="../assets/images/svece/church-soft-focus.png" width="1671" height="941" alt="Grezns baznīcas interjers ar diviem zelta svečturiem priekšplānā." draggable="false">
+      <div id="candles" class="candles"></div>
+      <button id="add-candle" class="add-candle" type="button" title="Iededz sveci un pārvelc to uz vēlamo vietu">Svece</button>
+    </div>
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

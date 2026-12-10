@@ -1,0 +1,15 @@
+church.png
+User-supplied background, copied unchanged from Desktop/svece_bg.png.
+
+church-soft-focus.png
+Edited from church.png using the built-in image generation tool. Background
+detail is gently softened while the two foreground candle holders stay sharp.
+Edit prompt:
+
+Edit this exact church background photograph with ONE subtle optical depth-of-field change only. Apply a very light, gentle blur to the distant church interior: altar, paintings, chandelier, back walls, columns and distant floor. Equivalent to a small roughly 2-to-3-pixel lens blur at the original 1672px image width, enough to soften busy detail, not a heavy bokeh effect. Leave BOTH large ornate GOLD FOREGROUND CANDLE HOLDERS (left and right, including all ten empty cup rims, all branches, stems, decorative carvings and pedestal bases) fully razor sharp, unchanged and in precisely the same positions and sizes. Keep their edges crisp. Preserve the exact full composition, perspective, original warm gold colors, lighting, image aspect ratio, every architectural feature and object; add/remove nothing, no candles, no text, no crop, no redesign. The purpose is to make new small candle props placed over the image easier to see. Output full original landscape composition, opaque background.
+
+candle.png
+Generated with the built-in image generation tool. Transparent PNG, trimmed
+to the visible prop with a small transparent margin. The final edit prompt:
+
+Refine this candle cutout. Keep the same thick golden beeswax candle and realistic flame. REMOVE ALL the large amber haze, aura, bloom, halo and glow surrounding the candle, especially the glow along the entire wax body. Make the surrounding area completely transparent right up to the clean edges of the wax and flame. No light cloud behind or around it. Preserve only solid wax, wick and the bright flame itself. Wax body height roughly six times its width. Single upright candle only with flat base, no holder. Tight transparent margins, entire candle visible, transparent PNG.
