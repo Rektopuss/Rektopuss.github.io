@@ -85,7 +85,7 @@ function show(next) {
   save();
   draw(true);
   game.focus({preventScroll:true});
-  document.body.scrollTo(0,0);
+  window.scrollTo(0,0);
   busy=true;
   setTimeout(()=>busy=false,320);
 }
@@ -318,7 +318,7 @@ async function route() {
   $('back').hidden=!hash;
   $('mode').hidden=true;
   game.textContent='Ielādē…';
-  document.body.scrollTo(0,0);
+  window.scrollTo(0,0);
   game.focus({preventScroll:true});
   try {
     const items=await json('episodes.json');

@@ -96,17 +96,13 @@ input{width:100%;text-align:center;background:#15071d;font-size:1.23rem}
 
 main:focus-visible{outline:none}
 .shell .offer{display:flex;align-items:center;justify-content:center;gap:clamp(7px,2.4vw,14px);min-height:46px;padding:6px 9px;margin:12px 0 0;background:linear-gradient(115deg,#23142f,#4a184a);color:white;border:1px solid #b659aa;border-radius:14px;font-size:clamp(.8rem,3.8vw,1rem);font-weight:750;text-decoration:none;box-shadow:0 4px 14px #15071d55;transition:border-color .2s,background .2s}
-html{overflow:hidden;--dock:calc(82px + env(safe-area-inset-bottom))} body{height:calc(100vh - var(--dock));height:calc(100dvh - var(--dock));overflow-y:auto}
-.shell{min-height:100%;padding-bottom:6px}
 .shell>.offer{
-  position:fixed;z-index:6;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;
-  width:min(100% - 32px,490px);min-height:54px;margin:0;padding:7px 10px;
+  min-height:50px;margin:10px 0 0;padding:7px 10px;
   background:linear-gradient(112deg,#45104c,#962163 65%,#bc205d);
   border:1px solid #ff85c1;box-shadow:0 4px #7f1049,0 8px 24px #10051ac9,inset 0 1px #ffffff38;
   gap:clamp(6px,2.1vw,12px);font-size:clamp(.76rem,3.55vw,1rem);font-weight:850;
   transition:transform .15s,filter .2s,box-shadow .15s
 }
-.shell::after{content:"";position:fixed;inset:auto 0 0;height:var(--dock);pointer-events:none;background:#16071fc9;border-top:1px solid #ffffff12;z-index:5}
 .shell>.offer img{width:39%}
 .shell>.offer span{padding-left:0;border:0}
 .shell>.offer svg{width:30px;height:30px;padding:5px;color:#7e1048;background:#fff;border-radius:50%}
@@ -116,10 +112,28 @@ html{overflow:hidden;--dock:calc(82px + env(safe-area-inset-bottom))} body{heigh
 .offer span{border-left:1px solid #ed8adc77;padding-left:clamp(7px,2.4vw,14px)}
 .offer svg{color:#ed9bda;flex:none}
 .shell .offer:hover,.shell .offer:active{border-color:var(--lime)}
-.shell dialog .offer{position:sticky;bottom:0;font-size:clamp(.68rem,3.4vw,.81rem);gap:6px;padding:4px}
+.shell dialog .offer{font-size:clamp(.68rem,3.4vw,.81rem);gap:6px;padding:4px}
 .shell dialog .offer img{width:39%}
 
-@media(max-height:850px){.shell{padding-top:max(8px,env(safe-area-inset-top))}#mode{margin-top:5px}main{padding-top:10px}#restart{margin-top:3px}} @media(max-height:740px){html{--dock:calc(66px + env(safe-area-inset-bottom))}.shell>.offer{min-height:46px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media(max-height:870px){
+  .shell{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #mode{margin-top:5px}
+  main{padding-top:10px}
+  #restart{margin-top:3px}
+  .track{margin:12px 0}
+  section>h2{margin:12px 0}
+  .wager{margin:16px 0 8px}
+  section>.primary{margin-top:14px}
+  .shell>.offer{margin-top:5px}
+}
+@media(max-height:710px){
+  #mode{padding-block:2px;margin-top:1px}
+  main{padding-top:6px}
+  .track,section>h2{margin-block:9px}
+  section>h3{margin:8px 0 2px}
+  section:has(.answers) .table{margin-top:6px}
+  section:has(.answers) .row{padding-block:3px}
+}
 .final{background:radial-gradient(ellipse at 50% 0,#782571 0,transparent 52%),#210c2f;padding-top:12px;padding-bottom:10px}
 .final canvas{display:block;width:min(51%,170px);height:auto;margin:0 auto}
 .final h1{font-size:clamp(2.6rem,13vw,4rem);margin:2px 0 7px;line-height:1.08}
