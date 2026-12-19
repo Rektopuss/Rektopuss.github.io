@@ -138,6 +138,61 @@ function revealFeedback(won) {
   }
   requestAnimationFrame(frame);
 }
+function openRecap(){
+  const dialog=$('recap');
+  const names=['Tu',...data.names];
+  let points=start;
+  const history=bets.map((bet,i)=>{
+    const [correct,...others]=data.rounds[i];
+    const delta=change(points,i,bet,correct);
+    points+=delta;
+    return {correct,entries:[bet,...others],scores:[{points,delta},...board[i]]};
+  });
+  const gain=n=>`<b class="${n>0?'win':n<0?'loss':''}">${signed(n)}</b>`;
+  const person=j=>`<th scope="row">${escape(names[j])}</th>`;
+  function question(i){
+    const q=questions[i],{correct,entries,scores}=history[i];
+    const answer=n=>escape(q['answer'+n]);
+    return `<details ${i%5===0?'open':''}>
+      <summary><span>${i+1}. ${escape(q.question)}</span>${gain(scores[0].delta)}</summary>
+      <p>Pareizā atbilde <strong>${answer(correct)}</strong></p>
+      <table aria-label="${i+1}. jautājuma rezultāti">
+        <thead><tr><th>Atbilde</th><th>Likme</th><th>+/−</th><th>Kopā</th></tr></thead>
+        <tbody>${scores.map((s,j)=>{
+          const entry=entries[j];
+          const label=!entry?'Bez likmes':entry[0]===correct?'Pareizi':'Nepareizi';
+          return `<tr><th scope="row">${escape(names[j])}<small>${entry?answer(entry[0]):'Bez likmes'}</small></th>
+            <td>${entry?fmt(entry[1]):'—'}</td><td aria-label="${label} ${signed(s.delta)}">${gain(s.delta)}</td><td>${fmt(s.points)}</td></tr>`;
+        }).join('')}</tbody>
+      </table></details>`;
+  }
+  function selectRound(r){
+    const first=r*5, last=first+4;
+    for(const button of dialog.querySelectorAll('[data-round]'))
+      button.setAttribute('aria-pressed',String(Number(button.dataset.round)===r));
+    $('recapBody').innerHTML=`<table aria-label="${r+1}. kārtas rezultāti">
+      <thead><tr><th>Spēlētājs</th><th>Pareizi</th><th>+/−</th><th>Punkti</th></tr></thead>
+      <tbody>${history[last].scores.map((s,j)=>{
+        const from=first?history[first-1].scores[j].points:start;
+        const hits=history.slice(first,last+1).filter(h=>h.scores[j].delta>0).length;
+        return `<tr>${person(j)}<td>${hits}/5</td><td>${gain(s.points-from)}</td><td>${fmt(s.points)}</td></tr>`;
+      }).join('')}</tbody></table>
+      <h3>Jautājumi</h3>${Array.from({length:5},(_,k)=>question(first+k)).join('')}`;
+    dialog.scrollTop=0;
+  }
+  dialog.innerHTML=`<div class="recapHead"><div><span class="tag">${episode.number}. sērija</span><h2>Kārtu pārskats</h2></div>
+    <button id="closeRecap" aria-label="Aizvērt pārskatu" autofocus>×</button></div>
+    <div class="rounds">${[0,1,2].map(r=>`<button data-round="${r}">${r+1}. kārta</button>`).join('')}</div>
+    <div id="recapBody"></div>`;
+  dialog.append(offer.cloneNode(true));
+  $('closeRecap').onclick=()=>dialog.close();
+  for(const button of dialog.querySelectorAll('[data-round]'))
+    button.onclick=()=>selectRound(Number(button.dataset.round));
+  selectRound(0);
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+
 function draw(animate=false) {
   if (phase==='home') {
     game.innerHTML = `<section class="intro">
@@ -176,13 +231,16 @@ function draw(animate=false) {
       <div class="tools"><button id="preview" disabled>Priekšskatījums</button>
       <a id="download" download hidden></a></div>
       <small id="shareNote" role="status"></small>
+      <button id="review" aria-haspopup="dialog">Kārtu pārskats <span aria-hidden="true">→</span></button>
       <dialog aria-label="Rezultātu attēls">
         <button id="dismiss" aria-label="Aizvērt">×</button>
         <img alt="Mans Saderam rezultāts un dalībnieku vietas">
         <a download class="primary"></a>
         <small>Saglabā attēlu un pievieno to savam stāstam vai nosūti draugiem.</small>
       </dialog>
-      </section><button class="secondary" id="go">↻ Spēlēt vēlreiz</button>`;
+      </section><button class="secondary" id="go">↻ Spēlēt vēlreiz</button>
+      <dialog id="recap" aria-label="Kārtu pārskats"></dialog>`;
+    $('review').onclick=openRecap;
     game.querySelector('.final dialog').append(offer.cloneNode(true));
     finishCard(game.querySelector('.final'),{
       episode:episode.number,points,unit:unit(points),hits,place,

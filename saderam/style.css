@@ -95,6 +95,34 @@ input{width:100%;text-align:center;background:#15071d;font-size:1.23rem}
 @media(max-width:360px){.episode{padding:12px;gap:10px}#back{font-size:.8rem}}
 
 main:focus-visible{outline:none}
+#review{width:100%;margin:4px 0;min-height:44px;background:#ffffff08;color:#f5dcff;font-size:.92rem}
+#review span{margin-left:6px;color:var(--lime)}
+#recap{width:min(96vw,510px);max-width:96vw;max-height:92svh;padding:0 14px 16px;border:1px solid #a550bb;border-radius:22px;background:#210c2f;color:white;overscroll-behavior:contain}
+#recap::backdrop{background:#100519e8}
+#recap[open],#recapBody,#recap details[open] table{animation:enter .22s both}
+.recapHead,.rounds,#recap summary{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.recapHead{position:sticky;top:0;background:#210c2f;padding:12px 0;z-index:1}
+.recapHead h2{margin:0;font-size:1.28rem}
+#closeRecap{width:44px;min-height:44px;font-size:1.55rem}
+.rounds button{flex:1;min-height:44px;font-size:.9rem;padding:2px}
+.rounds [aria-pressed=true]{background:var(--lime);color:#182200}
+#recap table{width:100%;border-collapse:collapse;font-size:clamp(.78rem,3.7vw,.96rem);font-variant-numeric:tabular-nums}
+#recap th,#recap td{padding:7px 4px;text-align:right;white-space:nowrap}
+#recap th:first-child{text-align:left;overflow-wrap:anywhere;white-space:normal}
+#recap thead{color:var(--muted);font-size:.9em}
+#recap tbody tr{border-top:1px solid #ffffff15}
+#recap tbody tr:first-child{background:#c4ff0012}
+#recap tbody tr:first-child th{color:var(--lime)}
+#recap details{margin-top:8px;padding:0 10px;border:1px solid #80458a;border-radius:14px;background:#33163f}
+#recap summary{cursor:pointer;list-style:none;padding:12px 0;min-height:48px;font-size:.92rem;font-weight:700}
+#recap summary::-webkit-details-marker{display:none}
+#recap summary span{flex:1}
+#recap summary::after{content:'+';color:var(--muted);font-size:1.25rem}
+#recap details[open] summary::after{content:'−'}
+#recap p{margin:0 0 6px;font-size:.85rem}
+#recap p strong{color:var(--green);margin-left:4px}
+#recap small{display:block;font-weight:500;font-size:.9em}
+@media(max-width:360px){#recap{padding-inline:9px}#recap details{padding-inline:6px}#recap th,#recap td{padding-inline:2px}}
 .shell .offer{display:flex;align-items:center;justify-content:center;gap:clamp(7px,2.4vw,14px);min-height:46px;padding:6px 9px;margin:12px 0 0;background:linear-gradient(115deg,#23142f,#4a184a);color:white;border:1px solid #b659aa;border-radius:14px;font-size:clamp(.8rem,3.8vw,1rem);font-weight:750;text-decoration:none;box-shadow:0 4px 14px #15071d55;transition:border-color .2s,background .2s}
 .shell>.offer{
   min-height:50px;margin:10px 0 0;padding:7px 10px;
