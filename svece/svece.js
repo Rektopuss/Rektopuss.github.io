@@ -2,6 +2,7 @@
   'use strict';
   const church = document.getElementById('church');
   const layer = document.getElementById('candles');
+  const clearButton = document.getElementById('clear-candles');
   const status = document.getElementById('status');
   const portraitQuery = matchMedia('(max-width: 700px) and (max-aspect-ratio: 1/1)');
   let portrait = portraitQuery.matches;
@@ -44,6 +45,7 @@
     element.innerHTML = '<img src="../assets/images/svece/candle.png" alt="" draggable="false">';
     const candle = { element, x, y };
     candles.set(element, candle);
+    clearButton.disabled = false;
     layer.append(element);
     position(candle);
     if (announce) {
@@ -61,6 +63,21 @@
 
   document.getElementById('add-candle').addEventListener('click', () => {
     add(.45 + Math.random() * .1, portrait ? .36 + Math.random() * .04 : .72 + Math.random() * .08, true);
+  });
+
+  function clearScene() {
+    drag = null;
+    select(null);
+    layer.replaceChildren();
+    candles.clear();
+    clearButton.disabled = true;
+  }
+
+  clearButton.addEventListener('click', () => {
+    clearScene();
+    save();
+    status.textContent = 'Visas sveces šajā skatā noņemtas.';
+    document.getElementById('add-candle').focus({ preventScroll: true });
   });
 
   church.addEventListener('click', event => {
@@ -117,6 +134,7 @@
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       candles.delete(candle.element);
+      clearButton.disabled = candles.size === 0;
       if (selected === candle) select(null);
       candle.element.remove();
       document.getElementById('add-candle').focus({ preventScroll: true });
@@ -145,9 +163,7 @@
   portraitQuery.addEventListener('change', () => {
     if (drag) finish({ pointerId: drag.id, type: 'pointercancel' });
     save();
-    select(null);
-    candles.forEach(candle => candle.element.remove());
-    candles.clear();
+    clearScene();
     portrait = portraitQuery.matches;
     restore();
   });

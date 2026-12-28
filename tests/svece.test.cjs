@@ -18,6 +18,7 @@ function page(saved = '[]', storageUnavailable = false, portrait = false) {
     setAttribute() {}
     addEventListener(name, fn) { this.listeners[name] = fn; }
     append(element) { element.parent = this; this.children.push(element); }
+    replaceChildren() { this.children = []; }
     remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
     closest() { return this.className === 'candle' ? this : null; }
     focus() {}
@@ -26,7 +27,7 @@ function page(saved = '[]', storageUnavailable = false, portrait = false) {
     releasePointerCapture() { this.capture = null; }
     getBoundingClientRect() { return { width: Math.max(media.matches ? 44 : 28, scene.width * (media.matches ? .09 : .03)), height: Math.max(media.matches ? 44 : 0, scene.height * .135) }; }
   }
-  const elements = Object.fromEntries(['church', 'candles', 'status', 'add-candle'].map(id => [id, new Element()]));
+  const elements = Object.fromEntries(['church', 'candles', 'status', 'add-candle', 'clear-candles'].map(id => [id, new Element()]));
   elements.church.getBoundingClientRect = () => scene;
   let resize;
   const context = {
@@ -52,6 +53,24 @@ function page(saved = '[]', storageUnavailable = false, portrait = false) {
     tap(x, y, target = elements.church) { elements.church.listeners.click({ target, clientX: scene.left + x * scene.width, clientY: scene.top + y * scene.height }); }
   };
 }
+
+test('clearing resets the current layout across reloads and allows fresh candles', () => {
+  const p = page();
+  p.add();
+  p.setPortrait(true);
+  p.add(); p.add();
+  const clear = p.elements['clear-candles'];
+  assert.equal(clear.disabled, false);
+  clear.listeners.click();
+  assert.equal(clear.disabled, true);
+  assert.equal(p.elements.candles.children.length, 0);
+  assert.equal(page(JSON.stringify(p.saved()), false, true).elements.candles.children.length, 0);
+  p.add();
+  assert.equal(p.saved().length, 1);
+  assert.equal(clear.disabled, false);
+  p.setPortrait(false);
+  assert.equal(p.elements.candles.children.length, 1);
+});
 
 test('adding candles persists them and keyboard movement and removal work', () => {
   const p = page();
