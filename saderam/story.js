@@ -134,7 +134,7 @@ export async function finishCard(section,result){
     share.innerHTML=icon('M12 15V3m-5 5 5-5 5 5 M5 10H3v11h18V10h-2')+'Dalīties ar rezultātu';
     share.onclick=async()=>{
       if(!supported){inspect();return}
-      try{await navigator.share(payload)}
+      try{await navigator.share(payload);window.trackShow?.('result_shared',result.episode,undefined,result.demo)}
       catch(e){if(e.name!=='AbortError' && section.isConnected)inspect()}
     };
     if(!supported)preview.hidden=true;

@@ -40,7 +40,7 @@ function askRestart(number) {
     $('reset').close();
     if(location.hash) {
       bets=[];
-      show('open');
+      show('open',true);
     } else {
       restartTarget=number;
       location.hash='serija-'+number;
@@ -79,18 +79,24 @@ function count(el,from,to) {
   }
   requestAnimationFrame(frame);
 }
-function show(next) {
+function track(name) {
+  window.trackShow?.(name, episode.number, Number(game.dataset.question), episode.demo);
+}
+function show(next, restart=false) {
   if(next==='open'){choice=0;draft=''}
   phase=next;
   save();
   draw(true);
+  if(next==='open' && !bets.length) track(restart ? 'game_restart' : 'game_start');
+  track({open:'question_view', locked:'answer_submit', result:'answer_reveal', end:'game_complete'}[next]);
   game.focus({preventScroll:true});
   window.scrollTo(0,0);
   busy=true;
   setTimeout(()=>busy=false,320);
 }
 function action(label) {
-  return '<button class="primary" id="go">'+label+' <span aria-hidden="true">→</span></button>';
+  const id={home:'game_start',open:'lock_answer',locked:'reveal_answer',result:bets.length===15?'results':'next_question'}[phase];
+  return '<button class="primary" data-analytics-action="'+id+'" id="go">'+label+' <span aria-hidden="true">→</span></button>';
 }
 function revealFeedback(won) {
   const card=game.querySelector('section');
@@ -194,6 +200,10 @@ function openRecap(){
 }
 
 function draw(animate=false) {
+  game.dataset.episode=episode.number;
+  const question=phase==='open' ? bets.length+1 : bets.length;
+  if(phase==='home'||phase==='end') delete game.dataset.question;
+  else game.dataset.question=question;
   if (phase==='home') {
     game.innerHTML = `<section class="intro">
       <img class="coin" src="coin.svg" alt="">
@@ -238,12 +248,12 @@ function draw(animate=false) {
         <a download class="primary"></a>
         <small>Saglabā attēlu un pievieno to savam stāstam vai nosūti draugiem.</small>
       </dialog>
-      </section><button class="secondary" id="go">↻ Spēlēt vēlreiz</button>
+      </section><button class="secondary" data-analytics-action="game_restart" id="go">↻ Spēlēt vēlreiz</button>
       <dialog id="recap" aria-label="Kārtu pārskats"></dialog>`;
     $('review').onclick=openRecap;
     game.querySelector('.final dialog').append(offer.cloneNode(true));
     finishCard(game.querySelector('.final'),{
-      episode:episode.number,points,unit:unit(points),hits,place,
+      episode:episode.number,demo:episode.demo,points,unit:unit(points),hits,place,
       rows:rows.map(r=>({...r,rank:rank(r.points)}))
     });
     $('go').onclick=()=>askRestart(episode.number);
@@ -354,7 +364,7 @@ function catalog(items) {
     <div id="list"></div></div>`;
   function list(query='') {
     const visible=items.filter(item=>(item.number+'. sērija '+item.title).toLocaleLowerCase('lv').includes(query.trim().toLocaleLowerCase('lv')));
-    $('list').innerHTML=visible.map(item=>`<a class="episode" href="#serija-${item.number}">
+    $('list').innerHTML=visible.map(item=>`<a class="episode" data-episode="${item.number}" href="#serija-${item.number}">
       <span class="num">${String(item.number).padStart(2,'0')}</span>
       <span><strong>${item.number}. sērija${item.demo?' · Demo':''}</strong>
       <small>${escape(item.title)}</small><b>${status(item)}</b></span>
@@ -369,6 +379,8 @@ function catalog(items) {
 let navigation=0;
 async function route() {
   const request=++navigation;
+  delete game.dataset.episode;
+  delete game.dataset.question;
   const hash=location.hash;
   const restart=restartTarget;
   restartTarget=undefined;
@@ -406,11 +418,15 @@ async function route() {
     phase='home';
     $('mode').textContent=item.number+'. sērija'+(item.demo?' · Demo':'');
     $('mode').hidden=false;
-    if(restart===item.number) return show('open');
+    track('episode_view');
+    if(restart===item.number) return show('open',true);
     restore();
     draw();
+    if(phase==='end') track('results_revisit');
+    else if(phase!=='home') track('game_resume');
   } catch(error) {
     if(request!==navigation)return;
+    window.trackShow?.('game_error');
     console.error(error);
     game.innerHTML='<p>Neizdevās ielādēt spēli.</p><button class="primary" id="retry">Mēģināt vēlreiz</button>';
     $('retry').onclick=route;

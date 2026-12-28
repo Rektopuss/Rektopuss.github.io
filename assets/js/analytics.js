@@ -4,11 +4,13 @@
   const measurementId = 'G-7VD1EYD8FM';
   const disableKey = 'ga-disable-' + measurementId;
   const consentName = 'rektopuss_consent';
-  const policyVersion = 1;
+  const policyVersion = 2;
   const lifetimeSeconds = 180 * 24 * 60 * 60;
   const root = new URL('../../', document.currentScript.src);
   // One reporting identity per public page; aliases share the same identity.
   const pages = {
+    '/saderam/': { title: 'Saderam? | Rektopuss Media', group: 'Šovi' },
+    '/svece/': { title: 'Svece | Rektopuss Media', group: 'Interaktīvās lapas' },
     '/': { title: 'Sākumlapa | Rektopuss Media', group: 'Sākumlapa' },
     '/bonusi/': { title: 'Bonusi un atlaides | Rektopuss Media', group: 'Piedāvājumi' },
     '/asv/': { title: 'ASV TRIPS v2 — Ziedojumi | Rektopuss Media', group: 'Ziedojumi' },
@@ -27,8 +29,24 @@
   }
   const pagePath = reportingPath(window.location.pathname);
   const page = pages[pagePath];
+  const siteRoute = /^\/donations(?:\/|$)/.test(window.location.pathname) ? '/donations/' : pagePath;
   // Curated labels only: never derive Analytics values from user-entered text or URLs.
   const clickActions = {
+    candle_add: 'Iedegt sveci', candle_clear: 'Notīrīt sveces', candle_select: 'Izvēlēties sveci',
+    episode_open: 'Izvēlēties sēriju', episodes: 'Visas sērijas', game_start: 'Spēlēt',
+    game_restart: 'Sākt no jauna', restart_yes: 'Apstiprināt restartu', restart_no: 'Atcelt restartu',
+    answer_one: 'Pirmā atbilde', answer_two: 'Otrā atbilde', lock_answer: 'Finalizēt likmi',
+    reveal_answer: 'Atklāt atbildi', next_question: 'Nākamais jautājums', results: 'Gala rezultāti',
+    game_share: 'Dalīties ar rezultātu', game_preview: 'Rezultāta priekšskatījums', game_download: 'Lejupielādēt rezultātu',
+    game_review: 'Kārtu pārskats', game_round: 'Izvēlēties kārtu', retry: 'Mēģināt vēlreiz',
+    close_dialog: 'Aizvērt logu', skip: 'Pāriet uz saturu', extra_gifts: 'Papildu balvas',
+    goals_prev: 'Iepriekšējie mērķi', goals_next: 'Nākamie mērķi', plans_prev: 'Iepriekšējie plāni', plans_next: 'Nākamie plāni',
+    stores: 'Visas tirdzniecības vietas', store: 'Skatīt veikalu', directions: 'Atvērt maršrutu',
+    creator: 'Satura veidotājs', map_pin: 'Kartes marķieris', zoom_in: 'Tuvināt karti', zoom_out: 'Attālināt karti',
+    overlay: 'Atvērt OBS iestatījumus', copy_overlay: 'Kopēt OBS saiti', open_overlay: 'Skatīt OBS pārklājumu',
+    giveaway_share: 'Dalīties ar akciju', video_link: 'Atvērt video YouTube', sample_file: 'Lejupielādēt CSV piemēru',
+    clear_data: 'Notīrīt datus', reset_data: 'Atiestatīt datus', map_credit: 'Kartes avots',
+    form_submit: 'Apstiprināt veidlapu', link: 'Cita saite', control: 'Cita poga',
     open_bonuses: 'Bonusi un atlaides', open_usa_campaign: 'Atvērt ASV ziedojumu kampaņu',
     open_upene: 'Atvērt U-PENE tirdzniecības vietas', open_didars_waze: 'Atvērt Didars maršrutu Waze',
     home: 'Atgriezties sākumlapā',
@@ -92,23 +110,139 @@
     return campaign;
   }
 
-  function trackButtonClick(event) {
-    const element = event.target.closest && event.target.closest('[data-analytics-action]');
-    if (!element || element.closest('.privacy-links,.privacy-consent,.privacy-policy,[inert]') ||
-        element.disabled || element.getAttribute('aria-disabled') === 'true') return;
-    const action = element.dataset.analyticsAction;
-    if (!Object.prototype.hasOwnProperty.call(clickActions, action)) return;
+  const excluded = '.privacy-links,.privacy-consent,.privacy-policy,[data-privacy-policy],[data-privacy-settings],[inert],#age-yes,#age-no';
+  const controls = {
+    '#add-candle':'candle_add', '#clear-candles':'candle_clear', '.candle':'candle_select',
+    '#back':'episodes', '.episode':'episode_open', '#restart,[data-reset]':'game_restart',
+    '#confirm':'restart_yes', '#cancel':'restart_no', '#a1':'answer_one', '#a2':'answer_two',
+    '#share':'game_share', '#preview':'game_preview', '#game a[download]':'game_download', 'a[download]':'sample_file',
+    '#clear-button':'clear_data', '#reset-button':'reset_data', '.leaflet-control-attribution a':'map_credit',
+    'button[aria-label="Share link"]':'giveaway_share', '#youtube-link':'video_link',
+    '#review':'game_review', '[data-round]':'game_round', '#retry':'retry',
+    '#closeRecap,#dismiss,.close-dialog,.leaflet-popup-close-button':'close_dialog',
+    '.skip-link':'skip', '.donor-prizes-extra':'extra_gifts', '#overlay-button':'overlay',
+    '#copy-overlay':'copy_overlay', '#open-overlay':'open_overlay', '.support-bonuses a':'open_bonuses',
+    '.secret-goals-carousel [data-direction="-1"]':'goals_prev', '.secret-goals-carousel [data-direction="1"]':'goals_next',
+    '.secret-plans-carousel [data-direction="-1"]':'plans_prev', '.secret-plans-carousel [data-direction="1"]':'plans_next',
+    '.wordmark':'home', '#show-all-stores':'stores', '.store-select':'store', '.directions':'directions',
+    '.creator-link':'creator', '.leaflet-marker-icon':'map_pin', '.leaflet-control-zoom-in':'zoom_in',
+    '.leaflet-control-zoom-out':'zoom_out', 'button[type=submit]':'form_submit'
+  };
+  function send(name, params = {}) {
     syncConsent();
     if (!trackingEnabled || !production || !consent || !consent.analytics ||
-        window[disableKey] || typeof window.gtag !== 'function') return;
-    window.gtag('event', 'button_click', {
+        window[disableKey] || typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
       send_to: measurementId,
-      button_id: action,
-      button_label: clickActions[action],
+      site_route: siteRoute, ...params,
       page_title: page.title,
       page_location: 'https://rektopussmedia.com' + pagePath,
       content_group: page.group
     });
+    return true;
+  }
+
+  function gameContext(number, question) {
+    const fields = {};
+    if (Number.isSafeInteger(number) && number > 0) fields.episode_id = 'S' + number;
+    if (Number.isInteger(question) && question >= 1 && question <= 15) fields.question_id = 'Q' + question;
+    return fields;
+  }
+  const milestones = new Set(['episode_view','game_start','game_restart','game_resume','question_view',
+    'answer_submit','answer_reveal','game_complete','results_revisit','game_error','result_shared']);
+  if (pagePath === '/saderam/') window.trackShow = (name, number, question, demo) => {
+    if (milestones.has(name)) send(name, { ...gameContext(number, question), episode_type: demo ? 'demo' : 'show' });
+  };
+  if (pagePath === '/svece/') window.trackCandle = name => {
+    if (['candle_move','candle_remove','candle_place'].includes(name)) send(name);
+  };
+  function trackButtonClick(event) {
+    const element = event.target.closest?.('[data-analytics-action],button,a[href],summary,[role=button],input[type=submit]');
+    if (!element || element.closest(excluded) || element.disabled || element.getAttribute('aria-disabled') === 'true') return;
+    const action = element.dataset.analyticsAction ?? Object.entries(controls).find(([selector]) => element.matches(selector))?.[1]
+      ?? (element.matches('a') ? 'link' : 'control');
+    if (!Object.hasOwn(clickActions, action)) return;
+    const game = document.getElementById('game');
+    const context = pagePath === '/saderam/' ? gameContext(
+      Number(element.dataset.episode || element.dataset.reset || game?.dataset.episode),
+      Number(game?.dataset.question)) : {};
+    if (/^[012]$/.test(element.dataset.round)) context.round_id = 'R' + (Number(element.dataset.round) + 1);
+    const store = element.closest('[data-store-number]')?.dataset.storeNumber;
+    if (/^\d{1,3}$/.test(store)) context.content_id = 'store_' + store;
+    if (element.matches('summary')) context.content_id = element.parentElement.open ? 'collapse' : 'expand';
+    const area = element.closest('dialog,header,footer,nav,form,main,aside')?.localName || 'page';
+    send('button_click', { button_id: action, button_label: clickActions[action], button_area: area, ...context });
+  }
+
+  // Count each editorial asset once per document, even if polling rebuilds its card.
+  const viewed = new Set();
+  let stopViews;
+  function observeViews() {
+    if (!window.IntersectionObserver || stopViews || !document.body) return;
+    const selector = 'img,section[id],section[aria-labelledby],#campaign-secrets,#player iframe';
+    const visible = new Set();
+    function measure(node) {
+      if (document.hidden || !visible.has(node) || !node.isConnected || node.closest(excluded + ',[hidden],.leaflet-container')) return;
+      if (node.checkVisibility && !node.checkVisibility({ opacityProperty:true, visibilityProperty:true })) return;
+      let id, name;
+      if (node.localName === 'iframe') {
+        if (!/^[1-5]$/.test(node.dataset.videoNumber)) return;
+        id = 'video_' + node.dataset.videoNumber;
+        name = 'video_impression';
+      } else if (node.localName === 'img') {
+        if (!node.complete || !node.naturalWidth || !node.getAttribute('src')) return;
+        if (pagePath === '/giveaway/') id = node.src.startsWith('data:') ? 'giveaway_art' : 'giveaway_video';
+        else if (pagePath === '/saderam/' && node.closest('.final dialog')) id = 'result_card';
+        else {
+          const url = new URL(node.src, root);
+          if (url.origin !== root.origin || !/^\/(?:assets\/(?:images|icons)|smm\/assets|upene\/assets|saderam)\/[\w./-]+$/i.test(url.pathname)) return;
+          id = url.pathname.split('/').pop().replace(/\.[^.]+$/, '').replace(/-\d{3,4}$/, '');
+        }
+        name = 'image_view';
+      } else {
+        id = node.id || node.getAttribute('aria-labelledby');
+        name = 'section_view';
+      }
+      const key = name + ':' + id;
+      if (/^[\w-]{1,80}$/.test(id || '') && !viewed.has(key) && send(name, { content_id: id })) viewed.add(key);
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const node = entry.target;
+        const threshold = node.matches('img,iframe') ? .5 : .1;
+        if (entry.intersectionRatio < threshold) visible.delete(node);
+        else { visible.add(node); measure(node); }
+      }
+    }, { threshold: [.1, .5] });
+    function visit(node, add) {
+      if (node.nodeType !== 1) return;
+      function update(target) {
+        if (add) observer.observe(target);
+        else { observer.unobserve(target); visible.delete(target); }
+      }
+      if (node.matches(selector)) update(node);
+      node.querySelectorAll(selector).forEach(update);
+    }
+    visit(document.body, true);
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        record.removedNodes.forEach(node => visit(node, false));
+        record.addedNodes.forEach(node => visit(node, true));
+      }
+    });
+    changes.observe(document.body, { childList: true, subtree: true });
+    const loaded = event => measure(event.target);
+    const refresh = () => visible.forEach(measure);
+    document.addEventListener('load', loaded, true);
+    document.addEventListener('visibilitychange', refresh);
+    stopViews = () => {
+      changes.disconnect();
+      observer.disconnect();
+      visible.clear();
+      document.removeEventListener('load', loaded, true);
+      document.removeEventListener('visibilitychange', refresh);
+      stopViews = undefined;
+    };
   }
 
   function validConsent(value) {
@@ -160,6 +294,7 @@
     // Previews never send visits to the live Analytics property.
     if (!trackingEnabled || !production || !['https:', 'http:'].includes(window.location.protocol)) return;
     window[disableKey] = false;
+    observeViews();
     if (analyticsStarted) return;
     analyticsStarted = true;
     window.dataLayer = window.dataLayer || [];
@@ -175,6 +310,7 @@
       allow_ad_personalization_signals: false,
       cookie_expires: lifetimeSeconds,
       cookie_update: false,
+      site_route: siteRoute,
       cookie_domain: 'rektopussmedia.com',
       cookie_flags: 'SameSite=Lax;Secure',
       page_title: page.title,
@@ -205,6 +341,7 @@
     else {
       // Google's opt-out flag also blocks subsequent measurement on loaded pages.
       window[disableKey] = true;
+      stopViews?.();
       clearAnalyticsCookies();
     }
     if (banner) {
@@ -276,6 +413,7 @@
   }
 
   function initUI() {
+    if (analyticsStarted && !window[disableKey]) observeViews();
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
     stylesheet.href = new URL('assets/css/privacy.css', root).href;
@@ -286,7 +424,7 @@
     banner.setAttribute('lang', 'lv');
     banner.hidden = Boolean(consent) || !trackingEnabled || !promptConsent;
     banner.innerHTML = '<div class="privacy-consent-copy"><h2 id="privacy-consent-title" tabindex="-1">Sīkdatnes</h2>' +
-      '<p>Ar jūsu atļauju izmantojam Google Analytics apmeklējumu statistikai.</p>' +
+      '<p>Ar jūsu atļauju izmantojam Google Analytics apmeklējumu, klikšķu, satura skatījumu un spēles gaitas statistikai.</p>' +
       '<p class="privacy-current" data-privacy-current></p>' +
       '<p class="privacy-consent-details">' +
       '<button type="button" class="privacy-text-button" data-privacy-policy="cookies">Sīkdatņu politika</button> · ' +
@@ -338,6 +476,25 @@
   window.RektopussPrivacy = { openSettings, openPolicy };
   // Delegation includes buttons rendered later by the donation dashboard; capture precedes navigation.
   document.addEventListener('click', trackButtonClick, true);
+  document.addEventListener('auxclick', event => {
+    if (event.button === 1 && event.target.closest?.('a[href]')) trackButtonClick(event);
+  }, true);
+  document.addEventListener('change', event => {
+    const filters = { q:'team_search', field:'field', group:'group', search:'episode_search', slider:'points_slider', amount:'points_input' };
+    if (Object.hasOwn(filters, event.target.id)) send('filter_change', { content_id: filters[event.target.id] });
+  }, true);
+  document.addEventListener('submit', event => {
+    if (event.target.matches('.contact-form')) send('contact_submit');
+  }, true);
+  window.addEventListener('scroll', () => {
+    if (!analyticsStarted || window[disableKey] || document.hidden) return;
+    const height = document.documentElement.scrollHeight;
+    if (height <= window.innerHeight) return;
+    const depth = 100 * (window.scrollY + window.innerHeight) / height;
+    for (const percent of [25, 50, 75, 90, 100]) {
+      if (depth >= percent - .1 && !viewed.has(percent) && send('scroll_depth', { percent_scrolled:percent })) viewed.add(percent);
+    }
+  }, { passive: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUI, { once: true });
   else initUI();
   // Share choices across www/apex and respect changes in other open tabs and expiry.

@@ -1,6 +1,6 @@
 :root { color-scheme: dark; font-family: Georgia, 'Times New Roman', serif; background: #24170c; }
 * { box-sizing: border-box; }
-body { margin: 0; overflow: hidden; }
+body { margin: 0; overflow-x: hidden; }
 .church { position: relative; width: 100%; max-width: calc(100vh * 1671 / 941); max-width: calc(100dvh * 1671 / 941); margin-inline: auto; isolation: isolate; overflow: hidden; }
 .church-background { display: block; width: 100%; height: auto; user-select: none; }
 .church picture { display: block; }

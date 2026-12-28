@@ -37,6 +37,7 @@
   message.hidden = true;
 
   rows.forEach((row, index) => {
+    row.dataset.storeNumber = String(index + 1);
     const name = row.querySelector('strong').textContent;
     const retailer = row.dataset.retailer;
     const storeTitle = retailer && retailer !== name && !name.startsWith(`${retailer} `) ? `${retailer} · ${name}` : name;
@@ -47,6 +48,7 @@
     const address = document.createElement('p');
     address.textContent = row.querySelector('.store-address').textContent;
     const directions = row.querySelector('.directions').cloneNode(true);
+    directions.dataset.storeNumber = row.dataset.storeNumber;
     popup.append(title, address, directions);
 
     const marker = L.marker(points[index], {
@@ -60,6 +62,7 @@
         popupAnchor: [0, -32]
       })
     }).addTo(map).bindPopup(popup);
+    marker.getElement().dataset.storeNumber = row.dataset.storeNumber;
 
     marker.on('popupopen', () => {
       rows.forEach(item => item.querySelector('.store-select').setAttribute('aria-pressed', String(item === row)));

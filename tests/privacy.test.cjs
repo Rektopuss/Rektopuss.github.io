@@ -49,7 +49,68 @@ function fixture({ url = 'https://rektopussmedia.com/', choice, blocked = false,
   const read = () => JSON.parse(decodeURIComponent(document.cookie.split('; ').find(item => item.startsWith(consentKey + '=')).split('=').slice(1).join('=')));
   return { dom, window, document, click, scripts, read, tick: () => intervals.forEach(callback => callback()) };
 }
-const currentChoice = analytics => ({ version: 1, analytics, savedAt: Date.now() - 1000 });
+const currentChoice = analytics => ({ version: 2, analytics, savedAt: Date.now() - 1000 });
+
+test('Saderam tracks a full episode separately from revisiting results', async () => {
+  const read = file => fs.readFileSync(path.join(root, 'saderam', file), 'utf8');
+  const f = fixture({ url:'https://rektopussmedia.com/saderam/#serija-1', html:read('index.html'), choice:currentChoice(true) });
+  const w = f.window;
+  w.scrollTo = () => {};
+  w.matchMedia = () => ({ matches:true });
+  w.setTimeout = cb => cb();
+  w.fetch = async file => ({ ok:true, json:async () => JSON.parse(read(file)) });
+  w.finishCard = () => {};
+  w.eval(read('episode.js').replaceAll('export ', '') + '\n' + read('app.js').replace(/^import .*$/gm, ''));
+  await new Promise(resolve => setImmediate(resolve));
+  const events = name => w.dataLayer.filter(args => args[0] === 'event' && args[1] === name);
+  assert.equal(events('game_start').length, 0);
+  f.click('#go');
+  for (let i=1; i<=15; i++) {
+    f.click('#a1');
+    f.click('#slider');
+    f.click('#go');
+    f.click('#go');
+    f.click('#go');
+  }
+  assert.equal(events('game_start').length, 1);
+  assert.equal(events('question_view').length, 15);
+  assert.equal(events('answer_submit').length, 15);
+  assert.equal(events('answer_reveal')[14][2].question_id, 'Q15');
+  assert.equal(events('game_complete')[0][2].episode_id, 'S1');
+  assert.equal(buttonEvents(f).filter(e=>e[2].button_id==='lock_answer').length, 15);
+  w.dispatchEvent(new w.Event('hashchange'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(events('game_complete').length, 1);
+  assert.equal(events('results_revisit').length, 1);
+  f.dom.window.close();
+});
+
+test('visible assets are counted once and consent withdrawal stops impressions', () => {
+  const f = fixture({url:'https://rektopussmedia.com/donations/'});
+  const w = f.window;
+  let observe, disconnected = false;
+  w.IntersectionObserver = class {
+    constructor(cb) { observe = cb; }
+    observe() {}
+    disconnect() { disconnected = true; }
+  };
+  Object.defineProperty(f.document, 'hidden', { value:false });
+  const img = f.document.createElement('img');
+  img.src = '/assets/images/donations/team-reveal.jpg?private=1';
+  Object.defineProperties(img, { complete:{value:true}, naturalWidth:{value:300} });
+  f.document.body.append(img);
+  assert.equal(observe, undefined);
+  f.click('[data-privacy-accept]');
+  for (const intersectionRatio of [.3,.5,1,0,1]) observe([{target:img, intersectionRatio}]);
+  const views = w.dataLayer.filter(e => e[1] === 'image_view');
+  assert.equal(views.length, 1);
+  assert.equal(views[0][2].content_id, 'team-reveal');
+  assert.equal(views[0][2].site_route, '/donations/');
+  assert.doesNotMatch(JSON.stringify(views), /private/);
+  f.click('[data-privacy-reject]');
+  assert.equal(disconnected, true);
+  f.dom.window.close();
+});
 
 test('new visit stays untracked; opening policies is not consent', () => {
   const f = fixture();
@@ -225,7 +286,7 @@ test('policy switching and settings stay in-place and expose both notice bodies'
 
 test('every HTML page has correctly ordered shared assets, UTF-8 controls and no direct Google Ads script', () => {
   const pages = fs.readdirSync(root, { recursive: true }).filter(file => file.endsWith('.html') && !file.startsWith('.git'));
-  assert.equal(pages.length, 13);
+  assert.equal(pages.length, 15);
   for (const file of pages) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const dom = new JSDOM(html);
@@ -264,8 +325,8 @@ test('all tracked documents send their descriptive title, content group and cano
     reports.set(config.page_location, config.page_title);
     f.dom.window.close(); dom.window.close();
   }
-  assert.equal(count, 11);
-  assert.equal(reports.size, 10, 'Only the donations alias shares a reporting identity');
+  assert.equal(count, 13);
+  assert.equal(reports.size, 12, 'Only the donations alias shares a reporting identity');
   assert.match(reports.get('https://rektopussmedia.com/turnirs/'), /Rezultāti/);
   assert.match(reports.get('https://rektopussmedia.com/turnirs/schedule.html'), /Spēļu grafiks/);
   assert.match(reports.get('https://rektopussmedia.com/upene/'), /U-PENE/);
@@ -323,7 +384,7 @@ test('every public page requires consent and supports rejection, acceptance and 
     assert.equal(f.scripts().length, 1, file);
     f.dom.window.close(); source.window.close();
   }
-  assert.equal(checked, 11);
+  assert.equal(checked, 13);
 });
 
 test('all public routes respect saved rejection, invalid consent, expiry and cross-domain acceptance', () => {

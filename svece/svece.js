@@ -87,6 +87,7 @@
     const scene = church.getBoundingClientRect();
     move(selected, (event.clientX - scene.left) / scene.width, (event.clientY - scene.top) / scene.height);
     save();
+    globalThis.trackCandle?.('candle_place');
     status.textContent = 'Svece novietota.';
   });
 
@@ -117,6 +118,7 @@
     const { candle, x, y } = drag;
     drag = null;
     if (event.type === 'pointercancel') { candle.x = x; candle.y = y; }
+    if (x !== candle.x || y !== candle.y) globalThis.trackCandle?.('candle_move');
     candle.element.classList.remove('is-dragging');
     position(candle);
     if (candle.element.hasPointerCapture(event.pointerId)) candle.element.releasePointerCapture(event.pointerId);
@@ -133,6 +135,7 @@
     candle.element.classList.remove('is-pointer-focused');
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
+      globalThis.trackCandle?.('candle_remove');
       candles.delete(candle.element);
       clearButton.disabled = candles.size === 0;
       if (selected === candle) select(null);
@@ -147,6 +150,7 @@
     if (!direction) return;
     event.preventDefault();
     const scene = church.getBoundingClientRect();
+    if (!event.repeat) globalThis.trackCandle?.('candle_move');
     const step = event.shiftKey ? 10 : 2;
     move(candle, candle.x + direction[0] * step / scene.width, candle.y + direction[1] * step / scene.height);
     save();

@@ -30,6 +30,7 @@
 
   if (video && /^[A-Za-z0-9_-]{11}$/.test(video.id)) {
     const iframe = document.createElement('iframe');
+    iframe.dataset.videoNumber = String(index + 1);
     iframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?playsinline=1&rel=0`;
     iframe.title = video.title || 'U-PENE video';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
