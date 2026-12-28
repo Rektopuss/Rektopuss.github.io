@@ -42,6 +42,16 @@
         height: 1448,
         alt: 'Florida Panthers hokejists uz ledus pilnā arēnā zilgani violetā apgaismojumā.'
       }
+    },
+    {
+      title: 'Pub Golf Amerikā',
+      description: 'Katrs bārs – jauna bedrīte. Katrs malks – viens punkts. Uzvar tas, kuram beigās ir vismazāk punktu!',
+      image: {
+        src: 'pub-golf-reveal.jpg',
+        width: 1086,
+        height: 1448,
+        alt: 'Visa piecu cilvēku komanda pie bāra letes ar alus glāzi, sarkanu karodziņu, golfa bumbiņu un nūju.'
+      }
     }
   ];
   function milestones(goalCents) {
