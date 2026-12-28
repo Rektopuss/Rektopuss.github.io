@@ -52,6 +52,16 @@
         height: 1448,
         alt: 'Visa piecu cilvēku komanda pie bāra letes ar alus glāzi, sarkanu karodziņu, golfa bumbiņu un nūju.'
       }
+    },
+    {
+      title: 'Nakts cope okeānā',
+      description: 'Naktī ar noīrētu kuteri dosimies okeānā pie Floridas krastiem ķert tunčus.\nBet kas vēl no dzīlēm iznirs mūsu lukturu gaismā?',
+      image: {
+        src: 'night-fishing-reveal.jpg',
+        width: 1086,
+        height: 1448,
+        alt: 'Pieci komandas biedri uz laivas klāja mēnessgaismā tur lielu tunci. Tālumā mirdz Floridas piekrastes ugunis.'
+      }
     }
   ];
   function milestones(goalCents) {
